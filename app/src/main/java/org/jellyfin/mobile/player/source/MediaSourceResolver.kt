@@ -34,7 +34,10 @@ class MediaSourceResolver(private val apiClient: ApiClient) {
         autoOpenLiveStream: Boolean = true,
         enableDirectPlay: Boolean? = null,
         enableDirectStream: Boolean? = null,
+        alwaysBurnInSubtitleWhenTranscoding: Boolean = false,
     ): Result<RemoteJellyfinMediaSource> {
+        val shouldBurnInSubtitles = alwaysBurnInSubtitleWhenTranscoding && subtitleStreamIndex != -1
+
         // Load media source info
         val playSessionId: String
         val mediaSourceInfo: MediaSourceInfo = try {
@@ -56,8 +59,10 @@ class MediaSourceResolver(private val apiClient: ApiClient) {
                         audioStreamIndex = audioStreamIndex,
                         subtitleStreamIndex = subtitleStreamIndex,
                         autoOpenLiveStream = autoOpenLiveStream,
-                        enableDirectPlay = enableDirectPlay,
-                        enableDirectStream = enableDirectStream,
+                        enableDirectPlay = if (shouldBurnInSubtitles) false else enableDirectPlay,
+                        enableDirectStream = if (shouldBurnInSubtitles) false else enableDirectStream,
+                        allowVideoStreamCopy = if (shouldBurnInSubtitles) false else null,
+                        alwaysBurnInSubtitleWhenTranscoding = shouldBurnInSubtitles,
                     ),
                 ).content
             }

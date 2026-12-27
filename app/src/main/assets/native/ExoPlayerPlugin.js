@@ -27,9 +27,23 @@ export class ExoPlayerPlugin {
         options.ids = options.items.map(item => item.Id);
         delete options.items;
 
+        const userId = window.ApiClient?.getCurrentUserId?.();
+        const subtitleAppearanceKey = userId
+            ? `${userId}-localplayersubtitleappearance3`
+            : null;
+        let subtitleAppearance = {};
+        try {
+            subtitleAppearance = JSON.parse(
+                (subtitleAppearanceKey && window.localStorage.getItem(subtitleAppearanceKey)) || '{}'
+            );
+        } catch (err) {
+            console.warn('Unable to read subtitle appearance settings', err);
+        }
+
         const preferences = {
             maxStreamingBitrateLocal: this.appSettings.maxStreamingBitrate(true, 'Video'),
             maxStreamingBitrateRemote: this.appSettings.maxStreamingBitrate(false, 'Video'),
+            subtitleAppearance,
         };
 
         this._paused = false;

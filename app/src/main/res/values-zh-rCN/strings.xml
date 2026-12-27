@@ -17,6 +17,7 @@
 \n请检查主机名和你的网络连接。</string>
     <string name="pref_exoplayer_allow_background_audio">后台播放</string>
     <string name="pref_category_video_player">视频播放器</string>
+    <string name="pref_category_subtitles">字幕</string>
     <string name="pref_music_notification_always_dismissible_title">可忽略的播放器通知</string>
     <string name="pref_category_music_player">音乐播放器</string>
     <string name="activity_name_settings">Jellyfin设置</string>
@@ -169,6 +170,8 @@
     <string name="download_location_inaccessible">无法访问下载地址</string>
     <string name="download_location_inaccessible_description">当前选择的下载位置已无法访问。请选择其他文件夹以继续下载。</string>
     <string name="pref_exoplayer_direct_play_ass_description">使用实验性的客户端字幕渲染，可能并非始终有效</string>
+    <string name="pref_exoplayer_burn_in_subtitles">服务端烧录字幕</string>
+    <string name="pref_exoplayer_burn_in_subtitles_description">下一次播放时强制服务端转码并把当前字幕烧录进画面，可保留 ASS 样式，但会消耗服务器性能并可能影响跳转速度</string>
 
     <!-- 弹幕 -->
     <string name="danmaku_button_description">弹幕设置</string>

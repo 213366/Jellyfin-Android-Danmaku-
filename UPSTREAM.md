@@ -25,6 +25,7 @@
 
 | 日期 | 上游基线 | 产品版本 | 产物 | 结果 |
 | --- | --- | --- | --- | --- |
+| 2026-12-27 | `upstream/master` `3e660a84`（2026-10-16） | 1.2.4 | `danmaku-jellyfin-v1.2.4-public.apk`（29.4 MB，SHA-256 前 16 位 `7241C33109772ABF`） | 同步工作区最新改动：同集多弹幕源、字幕外观映射、大屏布局与服务端字幕烧录；`assembleProprietaryPublicRelease`、R8、lint-vital 与签名校验通过，public 不含 Token |
 | 2026-10-20 | `upstream/master` `3e660a84`（2026-10-16） | 1.2.2 | `danmaku-jellyfin-v1.2.2-personal.apk`（29.4 MB，`7D1FB25B98E67565`）/ `danmaku-jellyfin-v1.2.2-public.apk`（29.4 MB，`4AC6A770E9A3BD67`） | rebase 最新上游（33 个提交，7 个非翻译）；public 不含 Token；两套 release 编译、签名通过 |
 | 2026-10-20 | `upstream/master` `90400b5b`（2026-09-13） | 1.2.1 | `danmaku-jellyfin-v1.2.1-personal.apk`（29.3 MB，`6C184C15A6BF1E3B`）/ `danmaku-jellyfin-v1.2.1-public.apk`（29.3 MB，`29EAB3D8D896BB58`） | 新增 personal/public 构建变体；public 不含 Token 并带首次配置，personal 由 `local.properties` 预注入；两套 release 均编译、签名通过 |
 | 2026-10-20 | `upstream/master` `90400b5b`（2026-09-13） | 1.2.0 | `danmaku-jellyfin-v1.2.0.apk`（29.3 MB，SHA-256 前 16 位 `05CFB068894995D9`） | 弹幕源切换为自建 misaka（`match` + `comment`），移除 dandanplay/服务端 XML 分支；`assembleProprietaryRelease` 通过 |
@@ -50,13 +51,14 @@ git push --force-with-lease origin danmaku
   - personal：`app/build/outputs/apk/proprietaryPersonal/release/danmaku-jellyfin-v<版本>-proprietary-personal-release.apk`
   - public：`app/build/outputs/apk/proprietaryPublic/release/danmaku-jellyfin-v<版本>-proprietary-public-release.apk`
 - 口味：使用 **proprietary**（含 Chromecast 支持），与线上 1.0.0 一致。
-- 版本号：`gradle.properties` 的 `jellyfin.version`（当前 `v1.2.2`）。
+- 版本号：`gradle.properties` 的 `jellyfin.version`（当前 `v1.2.4`）。
 - 构建变体：
   - `personal`：`applicationId=org.jellyfin.mobile.danmaku`，从 `local.properties` 的 `misaka.api.base`（或环境变量 `MISAKA_API_BASE`）注入 Token。**只在本机使用，不提交、不上传公开 Release。**
   - `public`：`applicationId=org.jellyfin.mobile.danmaku.public`，`MISAKA_API_BASE_URL` 固定为空；首次播放时弹配置框，用户填写自己的 misaka 地址和 Token。可以公开分发。
 - Token 安全：`local.properties` 已被 gitignore，Token 不进入源码；personal APK 本身仍包含 Token，不能公开分发。public APK 已用 dex 扫描确认不含 Token。
 - 签名：**密钥与密码不在本仓库中**。签名属性（`keystore.file` / `keystore.password` / `signing.key.alias` / `signing.key.password`）放在 `GRADLE_USER_HOME/gradle.properties`（本机为 `%USERPROFILE%\.gradle\gradle.properties`），密钥文件放在仓库外的 `keys/` 目录。
 - ⚠️ 2026-09-15 已轮换密钥：**旧的 1.0.0 / 1.1.0 安装包与新版本签名不同，必须先卸载旧版再安装 1.1.1**（会丢失 Jellyfin 登录状态与弹幕匹配记忆）。
+- 2026-12-27 安全清理：旧签名密钥和密码曾进入公开 Git 历史，已按泄露处理并重写公开分支历史；`v1.0.0` 包已下架，旧密钥永久停用。`v1.1.1` 起使用的新密钥不受影响。
 
 ## 发布 (Release)
 
@@ -70,7 +72,7 @@ git push --force-with-lease origin danmaku
 | 附件 | **只上传 public 包**：`danmaku-jellyfin-v<版本>-public.apk`；personal 包含 Token，禁止上传 |
 | 说明 | 双语，含本版跟版记录；**若签名有变化，必须在说明里写明"先卸载旧版再安装"** |
 
-已发布：`v1.0.0`（2026-07-21，指向 `main`）、`v1.1.1`（2026-09-15，指向 `danmaku`，签名已轮换）。
+已发布：`v1.0.0`（已因签名密钥泄露下架）、`v1.1.1`、`v1.2.2`、`v1.2.4`。
 
 发布用的是仓库 owner 的 GitHub OAuth 凭据（本机由 Git 凭据管理器保存），调用 REST API 完成；没有安装 `gh` CLI，用 `Invoke-RestMethod` 即可，无需额外配置。
 

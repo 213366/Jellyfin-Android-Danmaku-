@@ -157,9 +157,17 @@ class DeviceProfileBuilder(
 
         val subtitleProfiles = when {
             appPreferences.exoPlayerDirectPlayAss -> {
-                getSubtitleProfiles(EXO_EMBEDDED_SUBTITLES + SUBTITLES_SSA, EXO_EXTERNAL_SUBTITLES + SUBTITLES_SSA)
+                getSubtitleProfiles(
+                    embedded = EXO_EMBEDDED_SUBTITLES + SUBTITLES_SSA,
+                    external = EXO_EXTERNAL_SUBTITLES + SUBTITLES_SSA,
+                    encode = appPreferences.exoPlayerBurnInSubtitles,
+                )
             }
-            else -> getSubtitleProfiles(EXO_EMBEDDED_SUBTITLES, EXO_EXTERNAL_SUBTITLES)
+            else -> getSubtitleProfiles(
+                embedded = EXO_EMBEDDED_SUBTITLES,
+                external = EXO_EXTERNAL_SUBTITLES,
+                encode = appPreferences.exoPlayerBurnInSubtitles,
+            )
         }
 
         return DeviceProfile(
@@ -200,12 +208,21 @@ class DeviceProfileBuilder(
         )
     }
 
-    private fun getSubtitleProfiles(embedded: Array<String>, external: Array<String>): List<SubtitleProfile> = ArrayList<SubtitleProfile>().apply {
+    private fun getSubtitleProfiles(
+        embedded: Array<String>,
+        external: Array<String>,
+        encode: Boolean,
+    ): List<SubtitleProfile> = ArrayList<SubtitleProfile>().apply {
         for (format in embedded) {
             add(SubtitleProfile(format = format, method = SubtitleDeliveryMethod.EMBED))
         }
         for (format in external) {
             add(SubtitleProfile(format = format, method = SubtitleDeliveryMethod.EXTERNAL))
+        }
+        if (encode) {
+            for (format in embedded + external) {
+                add(SubtitleProfile(format = format, method = SubtitleDeliveryMethod.ENCODE))
+            }
         }
     }
 

@@ -59,7 +59,8 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     private lateinit var rememberBrightnessPreference: Preference
     private lateinit var backgroundAudioPreference: Preference
     private lateinit var horizontalGesturePreference: Preference
-    private lateinit var directPlayAssPreference: Preference
+    private lateinit var directPlayAssPreference: CheckBoxPreference
+    private lateinit var burnInSubtitlesPreference: CheckBoxPreference
     private lateinit var externalPlayerChoicePreference: Preference
     private lateinit var downloadLocationPreference: Preference
 
@@ -127,6 +128,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 backgroundAudioPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 horizontalGesturePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 directPlayAssPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                burnInSubtitlesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
             }
         }
@@ -165,11 +167,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             summaryRes = R.string.pref_exoplayer_allow_horizontal_gesture_summary
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
             defaultValue = true
-        }
-        directPlayAssPreference = checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
-            titleRes = R.string.pref_exoplayer_direct_play_ass
-            summaryRes = R.string.pref_exoplayer_direct_play_ass_description
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
         }
 
         // Generate available external player options
@@ -217,6 +214,25 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         externalPlayerChoicePreference = singleChoice(Constants.PREF_EXTERNAL_PLAYER_APP, externalPlayerOptions) {
             titleRes = R.string.external_player_app
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXTERNAL_PLAYER
+        }
+        categoryHeader(PREF_CATEGORY_SUBTITLES) {
+            titleRes = R.string.pref_category_subtitles
+        }
+        directPlayAssPreference = checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
+            titleRes = R.string.pref_exoplayer_direct_play_ass
+            summaryRes = R.string.pref_exoplayer_direct_play_ass_description
+            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
+            defaultOnCheckedChange { checked ->
+                if (checked) burnInSubtitlesPreference.checked = false
+            }
+        }
+        burnInSubtitlesPreference = checkBox(Constants.PREF_EXOPLAYER_BURN_IN_SUBTITLES) {
+            titleRes = R.string.pref_exoplayer_burn_in_subtitles
+            summaryRes = R.string.pref_exoplayer_burn_in_subtitles_description
+            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
+            defaultOnCheckedChange { checked ->
+                if (checked) directPlayAssPreference.checked = false
+            }
         }
         val subtitleSettingsIntent = Intent(Settings.ACTION_CAPTIONING_SETTINGS)
         if (subtitleSettingsIntent.resolveActivity(requireContext().packageManager) != null) {
@@ -270,6 +286,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     companion object {
         const val PREF_CATEGORY_MUSIC_PLAYER = "pref_category_music"
         const val PREF_CATEGORY_VIDEO_PLAYER = "pref_category_video"
+        const val PREF_CATEGORY_SUBTITLES = "pref_category_subtitles"
         const val PREF_CATEGORY_DOWNLOADS = "pref_category_downloads"
     }
 }

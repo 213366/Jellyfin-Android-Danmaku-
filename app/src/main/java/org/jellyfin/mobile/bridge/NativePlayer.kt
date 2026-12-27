@@ -19,6 +19,7 @@ class NativePlayer(
     private val activityEventHandler: ActivityEventHandler,
     private val playerEventChannel: Channel<PlayerEvent>,
 ) {
+    private val playerWebPreferencesJson = Json { ignoreUnknownKeys = true }
 
     @JavascriptInterface
     fun isEnabled() = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
@@ -26,7 +27,7 @@ class NativePlayer(
     @JavascriptInterface
     fun loadPlayer(playOptionsRaw: String, preferencesRaw: String) {
         val playOptions = PlayOptions.fromJson(playOptionsRaw) ?: return
-        val preferences = Json.decodeFromString<PlayerWebPreferences>(preferencesRaw)
+        val preferences = playerWebPreferencesJson.decodeFromString<PlayerWebPreferences>(preferencesRaw)
 
         activityEventHandler.emit(ActivityEvent.LaunchNativePlayer(playOptions, preferences))
     }

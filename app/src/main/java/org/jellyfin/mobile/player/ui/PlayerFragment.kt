@@ -5,10 +5,13 @@ import android.app.PictureInPictureParams
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Rect
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.OrientationEventListener
 import android.view.View
@@ -26,6 +29,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.widget.AssSubtitleView
@@ -40,6 +44,7 @@ import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.danmaku.DanmakuController
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
+import org.jellyfin.mobile.player.interaction.SubtitleAppearance
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.webapp.WebViewFragment
@@ -211,6 +216,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // Create playback menus
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
+        applySubtitleAppearance()
 
         // Setup danmaku overlay: move it into the PlayerView's overlay,
         // so that it renders above the video but below the playback controls
@@ -255,6 +261,61 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             toggleFullscreen()
         }
     }
+
+    private fun applySubtitleAppearance() {
+        val preferences = requireArguments().getParcelableCompat<PlayerWebPreferences>(Constants.EXTRA_WEB_PREFERENCES)
+        val appearance = preferences?.subtitleAppearance ?: SubtitleAppearance()
+        val textColor = appearance.textColor.ifBlank { "#ffffff" }.toArgbColor() ?: Color.WHITE
+        val backgroundColor = appearance.textBackground.toArgbColor() ?: Color.TRANSPARENT
+        val typefaceStyle = appearance.textWeight.toTypefaceStyle()
+        val typeface = Typeface.create(appearance.font.toAndroidFontFamily(), typefaceStyle)
+
+        playerView.subtitleView?.apply {
+            setStyle(
+                CaptionStyleCompat(
+                    textColor,
+                    backgroundColor,
+                    Color.TRANSPARENT,
+                    CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                    Color.BLACK,
+                    typeface,
+                ),
+            )
+            appearance.textSize.toCssPixels()?.let { size ->
+                setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+            }
+        }
+    }
+
+    private fun String.toArgbColor(): Int? = when (this.trim().lowercase()) {
+        "", "transparent" -> Color.TRANSPARENT
+        else -> runCatching { Color.parseColor(this) }.getOrNull()
+    }
+
+    private fun String.toAndroidFontFamily(): String {
+        val family = substringBefore(',').trim().trim('"', '\'')
+        return when (family.lowercase()) {
+            "", "smallcaps" -> "sans-serif"
+            "sans-serif", "sans" -> "sans-serif"
+            "serif" -> "serif"
+            "print" -> "serif"
+            "monospace", "typewriter", "console" -> "monospace"
+            "cursive" -> "cursive"
+            "casual" -> "casual"
+            else -> family
+        }
+    }
+
+    private fun String.toTypefaceStyle(): Int {
+        val numericWeight = toIntOrNull() ?: when (lowercase()) {
+            "bold", "bolder" -> 700
+            "light" -> 300
+            else -> 400
+        }
+        return if (numericWeight >= 600) Typeface.BOLD else Typeface.NORMAL
+    }
+
+    private fun String.toCssPixels(): Float? = removeSuffix("px").trim().toFloatOrNull()
 
     override fun onStart() {
         super.onStart()

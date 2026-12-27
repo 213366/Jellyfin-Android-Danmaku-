@@ -106,7 +106,7 @@ function getDeviceProfile(profileBuilder, item) {
 window.NativeShell.AppHost = {
     init() {},
     getDefaultLayout() {
-        return "mobile";
+        return window.innerWidth >= 960 ? "desktop" : "mobile";
     },
     supports(command) {
         command = command.toLowerCase();
